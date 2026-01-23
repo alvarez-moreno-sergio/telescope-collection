@@ -2,59 +2,57 @@ import { useState } from "react";
 import GalleryGrid from "./GalleryGrid";
 import Modal from "./Modal";
 
-export default function CrudGallery({ initialItems, title, apiRoute, refetch }) {
-  const [items, setItems] = useState(initialItems);
+export default function CrudGallery({
+  title,
+  items,
+  onCreate,
+  onUpdate,
+  onDelete,
+}) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
-  const [form, setForm] = useState({ title: "", subtitle: "", image: "" });
+  const [form, setForm] = useState({
+    title: "",
+    subtitle: "",
+    image: "",
+    file: null,
+  });
 
   const openModal = (item = null) => {
     setEditingItem(item);
-    setForm(item ? { ...item } : { title: "", subtitle: "", image: "" });
+    setForm(
+      item
+        ? { title: item.title, subtitle: item.subtitle, image: item.image, file: null }
+        : { title: "", subtitle: "", image: "", file: null }
+    );
     setIsModalOpen(true);
   };
 
-  const closeModal = () => setIsModalOpen(false);
+  const closeModal = () => {
+    if (form.image) URL.revokeObjectURL(form.image);
+    setIsModalOpen(false);
+    setEditingItem(null);
+  };
 
   const saveItem = async () => {
+    const formData = new FormData();
+    formData.append("title", form.title);
+    formData.append("subtitle", form.subtitle);
+    if (form.file) formData.append("image", form.file);
+
     if (editingItem) {
-      // PUT request to backend
-      const formData = new FormData();
-      formData.append("title", form.title);
-      formData.append("subtitle", form.subtitle);
-      if (form.file) formData.append("image", form.file);
-
-      await fetch(`http://localhost:5050/api/${apiRoute}/${editingItem.id}`, {
-        method: "PUT",
-        body: formData,
-      });
+      await onUpdate(editingItem.id, formData);
     } else {
-      // POST request to backend
-      const formData = new FormData();
-      formData.append("title", form.title);
-      formData.append("subtitle", form.subtitle);
-      formData.append("image", form.file);
-
-      await fetch(`http://localhost:5050/api/${apiRoute}`, {
-        method: "POST",
-        body: formData,
-      });
+      await onCreate(formData);
     }
 
     closeModal();
-    refetch();
   };
-
-
-  const deleteItem = async (id) => {
-    await fetch(`http://localhost:5050/api/${apiRoute}/${id}`, { method: "DELETE" });
-    setItems((prev) => prev.filter((i) => i.id !== id));
-  };
-
 
   return (
     <main className="flex-1 p-12 lg:p-20 overflow-y-auto">
       <div className="max-w-[1400px] mx-auto">
+        {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-4xl font-serif">{title}</h1>
           <button
@@ -65,18 +63,15 @@ export default function CrudGallery({ initialItems, title, apiRoute, refetch }) 
           </button>
         </div>
 
-        <GalleryGrid
-          items={items.map((i) => ({
-            ...i,
-            onEdit: () => openModal(i),
-            onDelete: () => deleteItem(i.id),
-          }))}
-        />
+        {/* Gallery */}
+        <GalleryGrid items={items} onEdit={openModal} onDelete={onDelete} />
 
+        {/* Modal */}
         <Modal isOpen={isModalOpen} onClose={closeModal}>
           <h2 className="text-2xl font-serif mb-4">
             {editingItem ? `Edit ${title.slice(0, -1)}` : `Add ${title.slice(0, -1)}`}
           </h2>
+
           <div className="flex flex-col gap-4">
             <input
               type="text"
@@ -85,6 +80,7 @@ export default function CrudGallery({ initialItems, title, apiRoute, refetch }) 
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
+
             <input
               type="text"
               placeholder="Subtitle"
@@ -92,16 +88,30 @@ export default function CrudGallery({ initialItems, title, apiRoute, refetch }) 
               value={form.subtitle}
               onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
             />
+
             <input
               type="file"
               accept="image/*"
               onChange={(e) => {
                 const file = e.target.files[0];
                 if (!file) return;
-                const url = URL.createObjectURL(file); // preview in UI
-                setForm({ ...form, image: url, file }); // store file for backend
+
+                if (form.image) {
+                  URL.revokeObjectURL(form.image);
+                }
+
+                const previewUrl = URL.createObjectURL(file);
+                setForm({ ...form, file, image: previewUrl });
               }}
             />
+
+            {form.image && (
+              <img
+                src={form.image}
+                alt="Preview"
+                className="h-48 object-cover rounded"
+              />
+            )}
 
             <button
               className="px-4 py-2 bg-white text-black uppercase tracking-widest"
