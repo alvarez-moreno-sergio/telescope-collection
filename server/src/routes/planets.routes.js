@@ -1,21 +1,8 @@
-import express from "express";
-import { upload } from "../uploads/memoryUpload.js";
-import {
-    createPlanet,
-    updatePlanet,
-    deletePlanet,
-    getPlanetById,
-    getPlanetImage,
-    getAllPlanets
-} from "../controllers/planets.controller.js";
+import { createCrudRoutes } from "./crud.routes.js";
+import { createCrudController } from "../controllers/crud.controller.js";
+import { PlanetModel } from "../models/planets.model.js";
 
-const router = express.Router();
+const planetController = createCrudController(PlanetModel);
+const planetRoutes = createCrudRoutes(planetController);
 
-router.get("/", getAllPlanets);
-router.get("/:id/image", getPlanetImage);
-router.get("/:id", getPlanetById);
-router.put("/:id", upload.single("image"), updatePlanet);
-router.delete("/:id", deletePlanet);
-router.post("/", upload.single("image"), createPlanet);
-
-export default router;
+export default planetRoutes;

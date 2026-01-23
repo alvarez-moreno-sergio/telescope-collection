@@ -4,8 +4,8 @@ import dotenv from "dotenv";
 import "./db/migrate.js";
 
 import planetRoutes from "./routes/planets.routes.js";
-// import satelliteRoutes from "./routes/satellites.routes.js";
-// import messierRoutes from "./routes/messier.routes.js";
+import satelliteRoutes from "./routes/satellites.routes.js";
+import messierRoutes from "./routes/messier.routes.js";
 
 dotenv.config();
 
@@ -18,8 +18,8 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/planets", planetRoutes);
-// app.use("/api/satellites", satelliteRoutes);
-// app.use("/api/messier", messierRoutes);
+app.use("/api/satellites", satelliteRoutes);
+app.use("/api/messier", messierRoutes);
 
 const PORT = process.env.PORT || 5050;
 app.listen(PORT, () => {
