@@ -2,7 +2,7 @@ import { useState } from "react";
 import GalleryGrid from "./GalleryGrid";
 import Modal from "./Modal";
 
-export default function CrudGallery({ initialItems, title }) {
+export default function CrudGallery({ initialItems, title, apiRoute, refetch }) {
   const [items, setItems] = useState(initialItems);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -16,20 +16,41 @@ export default function CrudGallery({ initialItems, title }) {
 
   const closeModal = () => setIsModalOpen(false);
 
-  const saveItem = () => {
+  const saveItem = async () => {
     if (editingItem) {
-      setItems((prev) =>
-        prev.map((i) => (i.id === editingItem.id ? { ...i, ...form } : i))
-      );
+      // PUT request to backend
+      const formData = new FormData();
+      formData.append("title", form.title);
+      formData.append("subtitle", form.subtitle);
+      if (form.file) formData.append("image", form.file);
+
+      await fetch(`http://localhost:5050/api/${apiRoute}/${editingItem.id}`, {
+        method: "PUT",
+        body: formData,
+      });
     } else {
-      setItems((prev) => [...prev, { ...form, id: Date.now() }]);
+      // POST request to backend
+      const formData = new FormData();
+      formData.append("title", form.title);
+      formData.append("subtitle", form.subtitle);
+      formData.append("image", form.file);
+
+      await fetch(`http://localhost:5050/api/${apiRoute}`, {
+        method: "POST",
+        body: formData,
+      });
     }
+
     closeModal();
+    refetch();
   };
 
-  const deleteItem = (id) => {
+
+  const deleteItem = async (id) => {
+    await fetch(`http://localhost:5050/api/${apiRoute}/${id}`, { method: "DELETE" });
     setItems((prev) => prev.filter((i) => i.id !== id));
   };
+
 
   return (
     <main className="flex-1 p-12 lg:p-20 overflow-y-auto">
@@ -72,12 +93,16 @@ export default function CrudGallery({ initialItems, title }) {
               onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
             />
             <input
-              type="text"
-              placeholder="Image URL"
-              className="p-2 text-black"
-              value={form.image}
-              onChange={(e) => setForm({ ...form, image: e.target.value })}
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const url = URL.createObjectURL(file); // preview in UI
+                setForm({ ...form, image: url, file }); // store file for backend
+              }}
             />
+
             <button
               className="px-4 py-2 bg-white text-black uppercase tracking-widest"
               onClick={saveItem}
