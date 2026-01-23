@@ -8,3 +8,6 @@ client/.env
 
 # data 
 server/data/data.sqlite
+
+# .DS_Store
+.DS_Store
