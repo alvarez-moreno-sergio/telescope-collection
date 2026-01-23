@@ -6,5 +6,5 @@ const mockSatellites = [
 ];
 
 export default function Satellites() {
-  return <CrudGallery initialItems={mockSatellites} title="Satellites" />;
+  return <CrudGallery initialItems={mockSatellites} title="Satellites" apiRoute={"satellites"} />;
 }

@@ -6,5 +6,5 @@ const mockMessier = [
 ];
 
 export default function MessierCatalog() {
-  return <CrudGallery initialItems={mockMessier} title="Messier Objects" />;
+  return <CrudGallery initialItems={mockMessier} title="Messier Objects" apiRoute={"messier"} />;
 }
