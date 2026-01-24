@@ -11,6 +11,8 @@ export default function CrudGallery({
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [viewingItem, setViewingItem] = useState(null);
+
   const [form, setForm] = useState({
     title: "",
     subtitle: "",
@@ -53,10 +55,10 @@ export default function CrudGallery({
     <main className="flex-1 p-12 lg:p-20 overflow-y-auto">
       <div className="max-w-[1400px] mx-auto">
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between mb-6 sm:mb-8">
           <h1 className="text-4xl font-serif">{title}</h1>
           <button
-            className="px-4 py-2 bg-white text-black uppercase tracking-widest"
+            className="w-full sm:w-auto px-4 py-2 bg-white text-black uppercase tracking-widest"
             onClick={() => openModal()}
           >
             Add {title.slice(0, -1)}
@@ -64,7 +66,7 @@ export default function CrudGallery({
         </div>
 
         {/* Gallery */}
-        <GalleryGrid items={items} onEdit={openModal} onDelete={onDelete} />
+        <GalleryGrid items={items} onEdit={openModal} onDelete={onDelete} onView={setViewingItem} />
 
         {/* Modal */}
         <Modal isOpen={isModalOpen} onClose={closeModal}>
@@ -114,13 +116,46 @@ export default function CrudGallery({
             )}
 
             <button
-              className="px-4 py-2 bg-white text-black uppercase tracking-widest"
+              className="px-4 py-2 bg-white text-black uppercase tracking-widest min-h-[36px] min-w-[36px] px-3 py-2 text-xs"
               onClick={saveItem}
             >
               Save
             </button>
           </div>
         </Modal>
+
+        {viewingItem && (
+          <div
+            className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center"
+            onClick={() => setViewingItem(null)}
+          >
+            <div
+              className="max-w-[90vw] max-h-[90vh]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={viewingItem.image}
+                alt={viewingItem.title}
+                className="max-h-[80vh] w-auto rounded-lg"
+              />
+
+              <div className="mt-4 text-center">
+                <h2 className="text-2xl font-serif">{viewingItem.title}</h2>
+                <p className="text-white/50 text-sm uppercase tracking-widest">
+                  {viewingItem.subtitle}
+                </p>
+              </div>
+            </div>
+
+            <button
+              className="absolute top-6 right-6 text-white/70 hover:text-white text-xl"
+              onClick={() => setViewingItem(null)}
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
       </div>
     </main>
   );
