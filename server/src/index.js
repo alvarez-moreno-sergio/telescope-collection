@@ -10,7 +10,25 @@ import messierRoutes from "./routes/messier.routes.js";
 dotenv.config();
 
 const app = express();
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true);
+
+      const hostname = new URL(origin).hostname;
+
+      if (
+        hostname === "localhost" ||
+        hostname.startsWith("192.168.")
+      ) {
+        return cb(null, true);
+      }
+
+      cb(new Error("CORS blocked"));
+    },
+  })
+);
+
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {
@@ -22,6 +40,6 @@ app.use("/api/satellites", satelliteRoutes);
 app.use("/api/messier", messierRoutes);
 
 const PORT = process.env.PORT || 5050;
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 });

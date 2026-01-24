@@ -4,20 +4,19 @@ export default function useCrudEntity(apiRoute) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Keep a ref to latest items for cleanup
   const itemsRef = useRef([]);
   itemsRef.current = items;
 
   const fetchItems = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:5050/api/${apiRoute}`);
+      const res = await fetch(`http://${import.meta.env.VITE_HOST}/api/${apiRoute}`);
       const data = await res.json();
 
       const withImages = await Promise.all(
         data.map(async (item) => {
           const imgRes = await fetch(
-            `http://localhost:5050/api/${apiRoute}/${item.id}/image?ts=${Date.now()}`
+            `http://${import.meta.env.VITE_HOST}/api/${apiRoute}/${item.id}/image?ts=${Date.now()}`
           );
           const blob = await imgRes.blob();
           const url = URL.createObjectURL(blob);
@@ -37,13 +36,12 @@ export default function useCrudEntity(apiRoute) {
     fetchItems();
 
     return () => {
-      // Cleanup using the ref, not state (avoids dependency loop)
       itemsRef.current.forEach((p) => p.image && URL.revokeObjectURL(p.image));
     };
-  }, [fetchItems]); // ✅ only fetchItems as dependency
+  }, [fetchItems]);
 
   const createItem = async (formData) => {
-    await fetch(`http://localhost:5050/api/${apiRoute}`, {
+    await fetch(`http://${import.meta.env.VITE_HOST}/api/${apiRoute}`, {
       method: "POST",
       body: formData,
     });
@@ -51,7 +49,7 @@ export default function useCrudEntity(apiRoute) {
   };
 
   const updateItem = async (id, formData) => {
-    await fetch(`http://localhost:5050/api/${apiRoute}/${id}`, {
+    await fetch(`http://${import.meta.env.VITE_HOST}/api/${apiRoute}/${id}`, {
       method: "PUT",
       body: formData,
     });
@@ -59,7 +57,7 @@ export default function useCrudEntity(apiRoute) {
   };
 
   const deleteItem = async (id) => {
-    await fetch(`http://localhost:5050/api/${apiRoute}/${id}`, {
+    await fetch(`http://${import.meta.env.VITE_HOST}/api/${apiRoute}/${id}`, {
       method: "DELETE",
     });
     fetchItems();
