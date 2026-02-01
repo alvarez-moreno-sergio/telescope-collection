@@ -80,9 +80,7 @@ npm install
 Example configuration:
 ```
 VITE_API_BASE=/api
-VITE_HOST=192.168.1.10:5050
 ```
-- Replace `VITE_HOST` value with your local IP
 
 ### Running
 
