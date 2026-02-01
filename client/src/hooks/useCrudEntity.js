@@ -10,13 +10,13 @@ export default function useCrudEntity(apiRoute) {
   const fetchItems = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://${import.meta.env.VITE_HOST}/api/${apiRoute}`);
+      const res = await fetch(`/api/${apiRoute}`);
       const data = await res.json();
 
       const withImages = await Promise.all(
         data.map(async (item) => {
           const imgRes = await fetch(
-            `http://${import.meta.env.VITE_HOST}/api/${apiRoute}/${item.id}/image?ts=${Date.now()}`
+            `/api/${apiRoute}/${item.id}/image?ts=${Date.now()}`
           );
           const blob = await imgRes.blob();
           const url = URL.createObjectURL(blob);
@@ -41,7 +41,7 @@ export default function useCrudEntity(apiRoute) {
   }, [fetchItems]);
 
   const createItem = async (formData) => {
-    await fetch(`http://${import.meta.env.VITE_HOST}/api/${apiRoute}`, {
+    await fetch(`/api/${apiRoute}`, {
       method: "POST",
       body: formData,
     });
@@ -49,7 +49,7 @@ export default function useCrudEntity(apiRoute) {
   };
 
   const updateItem = async (id, formData) => {
-    await fetch(`http://${import.meta.env.VITE_HOST}/api/${apiRoute}/${id}`, {
+    await fetch(`/api/${apiRoute}/${id}`, {
       method: "PUT",
       body: formData,
     });
@@ -57,7 +57,7 @@ export default function useCrudEntity(apiRoute) {
   };
 
   const deleteItem = async (id) => {
-    await fetch(`http://${import.meta.env.VITE_HOST}/api/${apiRoute}/${id}`, {
+    await fetch(`/api/${apiRoute}/${id}`, {
       method: "DELETE",
     });
     fetchItems();
