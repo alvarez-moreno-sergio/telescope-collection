@@ -1,5 +1,5 @@
 {
-  "name": "server",
+  "name": "telescope-collection-api",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
