@@ -25,7 +25,8 @@ app.use(
       if (
         hostname === "localhost" ||
         hostname.startsWith("192.168.") ||
-        hostname === "client"
+        hostname === "client" ||
+        hostname === "telescope-collection.alvarezmorenosergio.com"
       ) {
         return cb(null, true);
       }

@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: true,
+    allowedHosts: ["telescope-collection.alvarezmorenosergio.com"],
     proxy: {
       "/api": "http://server:5050"
     }
